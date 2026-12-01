@@ -9,6 +9,9 @@ export const DEFAULT_SEED_DATA: IDepoSubelerSeedData = {
   depolarVeSubeler: [
     { id: 1, kod: 'DEP-01', ad: 'Merkez Depo', tur: 1, seriTakibiYapilirMi: true, aktifMi: true, adres: '', acikAdres: '', adresIlId: null, ilId: null, adresIlceId: null, ilceId: null },
     { id: 2, kod: 'SUB-01', ad: 'Merkez Şube', tur: 3, telefon: '0212 111 22 33', aktifMi: true, adres: '', acikAdres: '', adresIlId: null, ilId: null, adresIlceId: null, ilceId: null }
+  ],
+  kasalar: [
+    { id: 1, kod: 'KS-01', ad: 'Merkez Kasa', paraBirimiId: 1, paraBirimiKod: 'TRY', paraBirimiSembol: '₺', subeId: 2, subeAd: 'Merkez Şube', devirTutari: 0, aktifMi: true, aciklama: 'Varsayılan merkez nakit kasası' }
   ]
 };
 
@@ -48,18 +51,26 @@ export const seedService = {
   async getModuller(): Promise<any[]> {
     const client = getSeedHttpClient();
     try {
-      const res = await client.get('/api/Moduller');
-      if (Array.isArray(res.data) && res.data.length > 0) {
-        return res.data;
-      }
-    } catch (e) {
-      // Fallback
-    }
-
-    try {
-      const kesfetRes = await client.get('/api/moduller/kesfet', { params: { kapsam: 'ERP' } });
-      return Array.isArray(kesfetRes.data) ? kesfetRes.data : [];
+      const res = await client.get('/api/moduller/config-file', {
+        params: { kapsam: 'ERP', scope: 'ERP' }
+      });
+      const rawModules = Array.isArray(res.data?.modules) ? res.data.modules : [];
+      return rawModules
+        .map((m: any) => ({
+          ...m,
+          id: m.id,
+          kod: m.kod || m.id,
+          ad: m.ad || m.title || m.id,
+          aciklama: m.aciklama || m.description || m.package || '',
+          ikon: m.ikon || m.iconName,
+          iconName: m.iconName || m.ikon,
+          aktifMi: m.enabled !== false,
+          cekirdekMi: Boolean(m.isCore),
+          order: m.order ?? 0
+        }))
+        .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0));
     } catch (err) {
+      console.error('Modül konfigürasyonu alınamadı:', err);
       return [];
     }
   },
@@ -69,7 +80,13 @@ export const seedService = {
       const saved = localStorage.getItem(SEED_STORAGE_KEY);
       if (saved) {
         try {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_SEED_DATA,
+            ...parsed,
+            depolarVeSubeler: Array.isArray(parsed.depolarVeSubeler) ? parsed.depolarVeSubeler : DEFAULT_SEED_DATA.depolarVeSubeler,
+            kasalar: Array.isArray(parsed.kasalar) ? parsed.kasalar : DEFAULT_SEED_DATA.kasalar
+          };
         } catch (e) {
           console.error('Seed Data storage parse hatası:', e);
         }

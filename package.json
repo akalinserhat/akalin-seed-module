@@ -18,6 +18,7 @@
   "author": "Akalin Software",
   "license": "ISC",
   "peerDependencies": {
+    "@akalin/kasa_module": "*",
     "@akalin/module_core": "*",
     "@akalin/system_settings_module": "*",
     "@akalin/ui": "*",

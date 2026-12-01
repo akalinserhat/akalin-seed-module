@@ -3,7 +3,7 @@
  */
 
 import React, { lazy, Suspense } from 'react';
-import { Database, Warehouse, Briefcase } from 'lucide-react';
+import { Database, Warehouse, Briefcase, Vault } from 'lucide-react';
 import type { IModuleDefinition } from '@akalin/module_core';
 import type { SeedModuleOptions } from './types';
 import {
@@ -12,6 +12,7 @@ import {
 } from './adapters/SeedModuleServiceContext';
 
 const LazySeedYonetimi = lazy(() => import('./pages/SeedYonetimi'));
+const LazySeedKasalar = lazy(() => import('./pages/SeedKasalar'));
 const LazyFaaliyetAlanlari = lazy(() => import('./pages/FaaliyetAlanlari'));
 
 export function createSeedModule(
@@ -87,6 +88,21 @@ export function createSeedModule(
         path: '/seed/subeler',
         element: withProvider(LazySeedYonetimi),
         title: 'Depolar ve Şubeler'
+      },
+      {
+        path: '/seed/kasalar',
+        element: withProvider(LazySeedKasalar),
+        title: 'Kasalar'
+      },
+      {
+        path: '/seed/kasalar/yeni',
+        element: withProvider(LazySeedKasalar),
+        title: 'Yeni Kasa Kartı'
+      },
+      {
+        path: '/seed/kasalar/:id',
+        element: withProvider(LazySeedKasalar),
+        title: 'Kasa Kartı'
       },
       // Faaliyet Alanları ve Sektör Ağacı Rotaları
       {
@@ -187,6 +203,14 @@ export function createSeedModule(
         order: 10
       },
       {
+        id: 'menu_seed_kasalar',
+        parentId: 'menu_seed_yonetimi',
+        label: 'Kasalar',
+        path: '/seed/kasalar',
+        icon: React.createElement(Vault, { size: 16 }),
+        order: 15
+      },
+      {
         id: 'menu_seed_faaliyet_alanlari',
         parentId: 'menu_seed_yonetimi',
         label: 'Faaliyet Alanları',
@@ -197,6 +221,7 @@ export function createSeedModule(
     ],
     components: {
       SeedYonetimi: LazySeedYonetimi,
+      SeedKasalar: LazySeedKasalar,
       FaaliyetAlanlari: LazyFaaliyetAlanlari
     }
   };

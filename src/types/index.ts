@@ -38,8 +38,25 @@ export interface IDepoSubelerItem {
   [key: string]: any;
 }
 
+export interface IKasaSeedItem {
+  id: number | string;
+  kod: string;
+  ad: string;
+  aciklama?: string;
+  paraBirimiId: number | string;
+  paraBirimiKod?: string;
+  paraBirimiSembol?: string;
+  subeId?: number | null;
+  subeAd?: string;
+  devirTutari?: number;
+  devirTarihi?: string;
+  aktifMi?: boolean;
+  [key: string]: any;
+}
+
 export interface IDepoSubelerSeedData {
   depolarVeSubeler: IDepoSubelerItem[];
+  kasalar?: IKasaSeedItem[];
   [key: string]: any;
 }
 

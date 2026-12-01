@@ -224,6 +224,8 @@ export function FaaliyetForm({
   const [tumModuller, setTumModuller] = useState<any[]>([]);
   const [modullerLoading, setModullerLoading] = useState(false);
 
+  const isCoreModul = (modul: any) => Boolean(modul?.cekirdekMi || modul?.isCore);
+
   useEffect(() => {
     let isMounted = true;
     const fetchModuller = async () => {
@@ -233,6 +235,29 @@ export function FaaliyetForm({
 
         if (isMounted) {
           setTumModuller(list);
+          const coreCodes = list
+            .filter(isCoreModul)
+            .map(m => (m.kod || `MOD_${m.id}`).trim())
+            .filter(Boolean);
+          if (coreCodes.length > 0) {
+            setFormData(prev => {
+              const currentList = prev.sektorelSeedData?.moduller || [];
+              const missingCores = coreCodes.filter(code =>
+                !currentList.some((item: any) => {
+                  const itemCode = typeof item === 'string' ? item : (item?.kod || '');
+                  return itemCode.toLowerCase() === code.toLowerCase();
+                })
+              );
+              if (missingCores.length === 0) return prev;
+              return {
+                ...prev,
+                sektorelSeedData: {
+                  ...(prev.sektorelSeedData || DEFAULT_SEKTOREL_SEED_DATA),
+                  moduller: [...currentList, ...missingCores]
+                }
+              };
+            });
+          }
         }
       } catch (err) {
         console.error('Modül listesi alınamadı:', err);
@@ -861,6 +886,7 @@ export function FaaliyetForm({
   };
 
   const isModulSelected = (modul) => {
+    if (isCoreModul(modul)) return true;
     const list = currentSeedModuller;
     const code = (modul.kod || '').trim();
     const id = modul.id;
@@ -875,6 +901,7 @@ export function FaaliyetForm({
   };
 
   const handleToggleModul = (modul) => {
+    if (isCoreModul(modul)) return;
     const code = modul.kod || `MOD_${modul.id}`;
     setFormData(prev => {
       const currentList = prev.sektorelSeedData?.moduller || [];
@@ -911,11 +938,14 @@ export function FaaliyetForm({
   };
 
   const handleClearAllModuller = () => {
+    const coreCodes = tumModuller
+      .filter(isCoreModul)
+      .map(m => m.kod || `MOD_${m.id}`);
     setFormData(prev => ({
       ...prev,
       sektorelSeedData: {
         ...(prev.sektorelSeedData || DEFAULT_SEKTOREL_SEED_DATA),
-        moduller: []
+        moduller: coreCodes
       }
     }));
   };
@@ -1479,6 +1509,7 @@ export function FaaliyetForm({
           ) : (
             <div className="firma-moduller-list">
               {tumModuller.map((modul) => {
+                const isCore = isCoreModul(modul);
                 const isSelected = isModulSelected(modul);
                 const hasSettings = ModuleSettingsRegistry.has(modul.kod || '');
                 return (
@@ -1486,9 +1517,15 @@ export function FaaliyetForm({
                     key={modul.id || modul.kod}
                     modul={modul}
                     isSelected={isSelected}
+                    disabled={isCore}
                     onToggle={() => handleToggleModul(modul)}
                     hasSettings={hasSettings}
                     onSettingsClick={() => handleOpenModulSettings(modul.kod)}
+                    extraActions={isCore ? (
+                      <span className="faaliyet-setting-badge faaliyet-setting-badge-blue">
+                        {t('cekirdek', 'Çekirdek')}
+                      </span>
+                    ) : undefined}
                   />
                 );
               })}

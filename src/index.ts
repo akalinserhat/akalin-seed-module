@@ -9,6 +9,7 @@ export * from './services/httpClient';
 export * from './services/seedService';
 export * from './adapters/SeedModuleServiceContext';
 export * from './pages/SeedYonetimi';
+export * from './pages/SeedKasalar';
 export * from './pages/FaaliyetAlanlari';
 export * from './pages/FaaliyetForm';
 export * from './createSeedModule';
